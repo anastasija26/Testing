@@ -1,0 +1,38 @@
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+from django.views.generic import ListView, DetailView
+
+from .models import EmployeeProfile
+
+
+def index(request):
+    employees = EmployeeProfile.objects.all()[:6]
+    context = {
+        'employees': employees,
+        'title': 'Главная страница',
+    }
+    return render(request, 'employees/index.html', context)
+
+
+class EmployeeListView(ListView):
+    model = EmployeeProfile
+    template_name = 'employees/employee_list.html'
+    context_object_name = 'employees'
+    paginate_by = 9
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = 'Список сотрудников'
+        return context
+
+
+@login_required
+class EmployeeDetailView(DetailView):
+    model = EmployeeProfile
+    template_name = 'employees/employee_detail.html'
+    context_object_name = 'employee'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = f'Сотрудник {self.object}'
+        return context

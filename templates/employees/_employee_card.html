@@ -1,0 +1,43 @@
+{% load static %}
+<div class="employee-card">
+    <div class="employee-card-image">
+        {% if employee.images.first %}
+            <img src="{{ employee.images.first.image.url }}" alt="{{ employee }}">
+        {% else %}
+            <div class="no-image">
+                <span>👤</span>
+            </div>
+        {% endif %}
+    </div>
+    <div class="employee-card-content">
+        <h3 class="employee-name">
+            <a href="{% url 'employee_detail' employee.pk %}">
+                {{ employee.last_name }} {{ employee.first_name }}
+                {% if employee.patronymic %}{{ employee.patronymic }}{% endif %}
+            </a>
+        </h3>
+        <p class="employee-experience">
+            <strong>Стаж:</strong> {{ employee.experience_days }} дней
+        </p>
+        <div class="employee-skills">
+            <strong>Навыки:</strong>
+            {% with skills=employee.employee_skills.all %}
+                {% if skills %}
+                    <ul>
+                        {% for es in skills|slice:":3" %}
+                            <li>{{ es.skill.name }} (ур. {{ es.level }})</li>
+                        {% endfor %}
+                        {% if skills.count > 3 %}
+                            <li>+ ещё {{ skills.count|add:"-3" }}</li>
+                        {% endif %}
+                    </ul>
+                {% else %}
+                    <span class="no-skills">Навыки не указаны</span>
+                {% endif %}
+            {% endwith %}
+        </div>
+        <a href="{% url 'employee_detail' employee.pk %}" class="btn btn-secondary btn-sm">
+            Подробнее →
+        </a>
+    </div>
+</div>

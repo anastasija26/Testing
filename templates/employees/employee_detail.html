@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="employee-detail">
+    <div class="page-header">
+        <a href="{% url 'employee_list' %}" class="btn btn-secondary">&larr; К списку сотрудников</a>
+    </div>
+
+    <div class="employee-detail-header">
+        {% if employee.images.first %}
+            <img src="{{ employee.images.first.image.url }}" 
+                 alt="{{ employee }}" 
+                 style="max-width: 300px; max-height: 300px; object-fit: cover; border-radius: 8px; margin-bottom: 1rem;">
+        {% endif %}
+        
+        <h1>{{ employee.last_name }} {{ employee.first_name }}
+            {% if employee.patronymic %}{{ employee.patronymic }}{% endif %}
+        </h1>
+        <p class="employee-gender">
+            <strong>Пол:</strong>
+            {% if employee.gender == 'M' %}Мужской{% else %}Женский{% endif %}
+        </p>
+        <p>
+            <strong>Стаж:</strong> {{ employee.experience_days }} дней
+        </p>
+        {% if employee.workplace %}
+        <p>
+            <strong>Номер стола:</strong> {{ employee.workplace.desk_number }}
+        </p>
+        {% endif %}
+    </div>
+
+    {% if employee.description %}
+        <div class="employee-description">
+            <h2>Описание</h2>
+            {{ employee.description|safe }}
+        </div>
+    {% endif %}
+
+    <div class="employee-skills-section">
+        <h2>Навыки с уровнями освоения</h2>
+        {% if employee.employee_skills.all %}
+            <table class="skills-table">
+                <thead>
+                    <tr>
+                        <th>Навык</th>
+                        <th>Уровень</th>
+                        <th>Описание</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for es in employee.employee_skills.all %}
+                        {% widthratio es.level 10 100 as level_percent %}
+                        <tr>
+                            <td>{{ es.skill.name }}</td>
+                            <td>
+                                <div class="skill-level">
+                                    <span class="level-number">{{ es.level }}</span>
+                                    <div class="level-bar">
+                                        <div class="level-fill" style="width: {{ level_percent }}%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ es.description|default:"-" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="no-skills">Навыки не указаны.</p>
+        {% endif %}
+    </div>
+
+    <div class="employee-gallery">
+        <h2>Галерея изображений</h2>
+        {% if employee.images.all|length > 1 %}
+            <div class="gallery-grid">
+                {% for image in employee.images.all %}
+                    {% if not forloop.first %}
+                        <div class="gallery-item">
+                            <img src="{{ image.image.url }}" alt="Изображение {{ employee }} #{{ image.order }}">
+                            <span class="image-order">№{{ image.order }}</span>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="no-gallery">Других изображений нет.</p>
+        {% endif %}
+    </div>
+
+    {% if user.is_staff %}
+        <div class="admin-links">
+            <a href="{% url 'admin:employees_employeeprofile_change' employee.pk %}" class="btn btn-primary">
+                Редактировать в админке
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

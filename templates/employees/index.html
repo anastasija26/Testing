@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ title }}</h1>
+    <p class="lead">Django-проект для управления сотрудниками и их рабочими местами</p>
+</div>
+
+<div class="project-description">
+    <h2>О проекте</h2>
+    <p>Этот проект реализует:</p>
+    <ul>
+        <li>Расширение пользовательской модели Django через профиль сотрудника</li>
+        <li>Учёт навыков сотрудников с уровнем владения (от 1 до 10)</li>
+        <li>WYSIWYG-редактор CKEditor для поля «Описание»</li>
+        <li>Модели рабочих мест с автоматическим подсчётом стажа</li>
+        <li>Галерею изображений для каждого сотрудника</li>
+    </ul>
+    <p>
+        <strong>Всего сотрудников в базе:</strong> {{ total_employees }}
+    </p>
+</div>
+
+<h2 class="section-title">Сотрудники (последние 4 нанятых)</h2>
+<div class="employee-grid">
+    {% for employee in employees %}
+        {% include 'employees/_employee_card.html' with employee=employee %}
+    {% empty %}
+        <p class="no-employees">Сотрудники пока не добавлены.</p>
+    {% endfor %}
+</div>
+
+{% if employees %}
+    <div class="view-all">
+        <a href="{% url 'employee_list' %}" class="btn btn-primary">Посмотреть всех сотрудников</a>
+    </div>
+{% endif %}
+{% endblock %}
